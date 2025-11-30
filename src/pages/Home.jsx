@@ -26,7 +26,7 @@ import {
   Line
 } from 'recharts';
 
-import Header from '@/Components/Header';
+
 
 // --- Mock Data ---
 
