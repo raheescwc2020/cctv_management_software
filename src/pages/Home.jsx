@@ -92,7 +92,7 @@ export default function DashboardMain() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 font-sans">
-     <Header/>
+ 
    
       {/* Main Content */}
       <main className="p-8 max-w-7xl mx-auto space-y-8">
@@ -142,7 +142,7 @@ export default function DashboardMain() {
               />
               <Card 
                 title="Projected Penalties" 
-                value="$12,400" 
+                value="₹12,400" 
                 subtext="Current Month" 
                 icon={DollarSign} 
                 color="text-purple-600" 

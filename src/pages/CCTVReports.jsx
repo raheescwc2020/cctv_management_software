@@ -1,162 +1,236 @@
-import React from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Box, Chip } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import Header from '@/components/Header';
+import cameraData from '@/Data/warehouse_camera_data';
 // --- Sample Data (Derived from the video content) ---
-const initialRows = [
-  { 
-    id: 1, 
-    updated: '10/18/2024 10:33 AM', region: 'Kochi', warehouse: 'Edathala', 
-    statusLiveConfig: 'Yes', statusLiveFeed: 'Yes', currentTotalFeed: 15, 
-    totalCameras: 13, nonWorkingCameras: 2, installMonth: 'October', 
-    installYear: 2019, makeModel: 'CP PLUS - DOME:x, BULLET:y' 
-  },
-  { 
-    id: 2, 
-    updated: '10/18/2024 12:07 PM', region: 'Kochi', warehouse: 'Ernakulam', 
-    statusLiveConfig: 'Yes', statusLiveFeed: 'Yes', currentTotalFeed: 16, 
-    totalCameras: 16, nonWorkingCameras: 0, installMonth: 'March', 
-    installYear: 2019, makeModel: 'CP PLUS - DOME:x, BULLET:y' 
-  },
-  { 
-    id: 3, 
-    updated: '10/18/2024 11:51 AM', region: 'Kochi', warehouse: 'Kakkanad', 
-    statusLiveConfig: 'Yes', statusLiveFeed: 'Yes', currentTotalFeed: 16, 
-    totalCameras: 16, nonWorkingCameras: 0, installMonth: 'March', 
-    installYear: 2019, makeModel: 'CP PLUS - DOME:x, BULLET:y' 
-  },
-  { 
-    id: 4, 
-    updated: '1/24/2025 5:29 PM', region: 'Kochi', warehouse: 'Kakkanchery', 
-    statusLiveConfig: 'Yes', statusLiveFeed: 'Yes', currentTotalFeed: 15, 
-    totalCameras: 12, nonWorkingCameras: 3, installMonth: 'September', 
-    installYear: 2019, makeModel: 'CP PLUS - DOME:x, BULLET:y' 
-  },
-  { 
-    id: 5, 
-    updated: '1/24/2025 5:30 PM', region: 'Kochi', warehouse: 'Kanjikode', 
-    statusLiveConfig: 'Yes', statusLiveFeed: 'No', currentTotalFeed: 15, 
-    totalCameras: 15, nonWorkingCameras: 0, installMonth: 'May', 
-    installYear: 2019, makeModel: 'CP PLUS - DOME:x, BULLET:y' 
-  },
-  { 
-    id: 6, 
-    updated: '12/19/2024 1:06 PM', region: 'Kochi', warehouse: 'Kannur', 
-    statusLiveConfig: 'Yes', statusLiveFeed: 'Yes', currentTotalFeed: 16, 
-    totalCameras: 14, nonWorkingCameras: 2, installMonth: 'March', 
-    installYear: 2022, makeModel: 'CP PLUS - DOME:x, BULLET:y' 
-  },
-  // ... more data can be added here
+
+ // Assuming you save the JSON above to data.js
+
+// Helper to convert snake_case to Title Case for headers
+const toTitleCase = (str) => {
+  const s = str.replace(/_/g, ' ');
+  return s.toLowerCase().split(' ').map(word => 
+    word.charAt(0).toUpperCase() + word.slice(1)
+  ).join(' ');
+};
+
+// Define all possible columns and their initial visibility
+const ALL_COLUMNS = [
+  { key: 'record_id', label: 'ID', defaultVisible: true },
+  { key: 'region', label: 'Region', defaultVisible: true },
+  { key: 'warehouse', label: 'Warehouse', defaultVisible: true },
+  { key: 'installation_month_year', label: 'Install Date', defaultVisible: false },
+  { key: 'technology_based', label: 'Tech', defaultVisible: true },
+  { key: 'total_analog_cameras_installed', label: 'Total Analog', defaultVisible: false },
+  { key: 'total_ip_cameras_installed', label: 'Total IP', defaultVisible: false },
+  { key: 'working_analog_cameras', label: 'Working Analog', defaultVisible: true },
+  { key: 'working_ip_cameras', label: 'Working IP', defaultVisible: true },
+  { key: 'static_public_ip', label: 'Static IP', defaultVisible: true },
+  { key: 'vendor_name', label: 'Vendor', defaultVisible: false },
+  { key: 'comments', label: 'Comments', defaultVisible: false },
+  // Add all other keys here as needed
 ];
 
-const CCTVListTable = () => {
-  // --- Column Definitions ---
-  const columns = [
-    { field: 'id', headerName: 'Sr.No', width: 70 },
-    { field: 'updated', headerName: 'Updated Date', width: 150 },
-    { field: 'region', headerName: 'Region', width: 100 },
-    { field: 'warehouse', headerName: 'Warehouse', width: 150 },
-    { 
-      field: 'statusLiveConfig', 
-      headerName: 'Status of Live Web Config', 
-      width: 150,
-      // Custom rendering for a better color theme and readability
-      renderCell: (params) => (
-        <Chip 
-          label={params.value} 
-          color={params.value === 'Yes' ? 'success' : 'error'}
-          size="small"
-          variant="filled"
-        />
-      ),
-    },
-    { 
-      field: 'statusLiveFeed', 
-      headerName: 'Status of Live Web Feed', 
-      width: 150,
-      // Custom rendering for a better color theme and readability
-      renderCell: (params) => (
-        <Chip 
-          label={params.value} 
-          color={params.value === 'Yes' ? 'success' : 'error'}
-          size="small"
-          variant="filled"
-        />
-      ),
-    },
-    { field: 'currentTotalFeed', headerName: 'Current Total No. of Web Feed', type: 'number', width: 130 },
-    { field: 'totalCameras', headerName: 'Total No. of Cameras', type: 'number', width: 110 },
-    { 
-      field: 'nonWorkingCameras', 
-      headerName: 'Total No. of Non-Working Cameras', 
-      type: 'number', 
-      width: 150,
-      // Highlight non-zero non-working cameras
-      cellClassName: (params) => (
-        params.value > 0 ? 'MuiDataGrid-cell--nonWorking' : ''
-      ),
-    },
-    { 
-      field: 'installYear', 
-      headerName: 'Year of Installation', 
-      type: 'number', 
-      width: 100 
-    },
-    { field: 'makeModel', headerName: 'Make & Model', width: 300, sortable: false },
-  ];
+const ITEMS_PER_PAGE = 5;
+
+const CameraDetailsTable = () => {
+  const [data, setData] = useState(cameraData);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterRegion, setFilterRegion] = useState('');
+  const [filterWarehouse, setFilterWarehouse] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [columnVisibility, setColumnVisibility] = useState(
+    ALL_COLUMNS.reduce((acc, col) => {
+      acc[col.key] = col.defaultVisible;
+      return acc;
+    }, {})
+  );
+
+  // Extract unique filter options
+  const regions = useMemo(() => [...new Set(data.map(item => item.region))], [data]);
+  const warehouses = useMemo(() => [...new Set(data.map(item => item.warehouse))], [data]);
+
+  // --- Filtering, Searching, and Pagination Logic ---
+
+  const filteredData = useMemo(() => {
+    let result = data;
+
+    // 1. Region Filter
+    if (filterRegion) {
+      result = result.filter(item => item.region === filterRegion);
+    }
+
+    // 2. Warehouse Filter
+    if (filterWarehouse) {
+      result = result.filter(item => item.warehouse === filterWarehouse);
+    }
+    
+    // 3. Global Search Filter
+    if (searchTerm) {
+      const lowerCaseSearch = searchTerm.toLowerCase();
+      result = result.filter(item => 
+        Object.values(item).some(value => 
+          String(value).toLowerCase().includes(lowerCaseSearch)
+        )
+      );
+    }
+
+    return result;
+  }, [data, filterRegion, filterWarehouse, searchTerm]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filteredData.length]);
+
+  // Pagination slice
+  const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
+  const paginatedData = useMemo(() => {
+    const start = (currentPage - 1) * ITEMS_PER_PAGE;
+    const end = start + ITEMS_PER_PAGE;
+    return filteredData.slice(start, end);
+  }, [filteredData, currentPage]);
+
+
+  // --- Column Visibility Toggle ---
+
+  const toggleColumnVisibility = (key) => {
+    setColumnVisibility(prev => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  // Get currently visible columns
+  const visibleColumns = ALL_COLUMNS.filter(col => columnVisibility[col.key]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans">
-     <Header/>
+    <div style={{ padding: '20px' }}>
+      <h1>Warehouse Camera Details</h1>
+      
+      {/* 1. Global Search Box */}
+      <div style={{ marginBottom: '15px' }}>
+        <input
+          type="text"
+          placeholder="Global Search..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          style={{ padding: '8px', width: '300px', marginRight: '20px', border: '1px solid #ccc' }}
+        />
+      </div>
 
-    <Box sx={{ height: 600, width: '100%' }}>
-      <h2>CCTV List Portal 🎥</h2> <a href="/add">Add Details</a>
-      <DataGrid
-        rows={initialRows}
-        columns={columns}
-        // --- Better Filtering, Sorting, and Pagination ---
-        initialState={{
-          pagination: {
-            paginationModel: { pageSize: 10, page: 0 },
-          },
-          // Enable sorting by default for the 'updated' column
-          sorting: {
-            sortModel: [{ field: 'updated', sort: 'desc' }],
-          },
-        }}
-        pageSizeOptions={[5, 10, 25]}
-        // Enables filtering on all columns by default
-        disableDensitySelector 
-        disableColumnMenu
-        
-        // --- Custom Color Theme and Styling ---
-        sx={{
-          // Header background and text color
-          '& .MuiDataGrid-columnHeaders': {
-            backgroundColor: '#1976D2', // Primary Blue
-            color: '#FFFFFF',
-            fontSize: '1rem',
-          },
-          // Row hover effect
-          '& .MuiDataGrid-row:hover': {
-            backgroundColor: 'rgba(25, 118, 210, 0.08)', // Light blue hover
-          },
-          // Cell styling for non-working cameras
-          '& .MuiDataGrid-cell--nonWorking': {
-            backgroundColor: 'rgba(255, 0, 0, 0.1)', // Light Red background
-            fontWeight: 'bold',
-            color: '#D32F2F', // Red text
-          },
-          // Alternating row color (light grey for odd rows)
-          '& .MuiDataGrid-row:nth-of-type(odd)': {
-            backgroundColor: '#F5F5F5', 
-          },
-          border: '1px solid #E0E0E0',
-        }}
-      />
-    </Box>
+      {/* 2. Filters and Column Selector */}
+      <div style={{ display: 'flex', gap: '20px', marginBottom: '20px', alignItems: 'flex-start' }}>
+        {/* Region Filter */}
+        <div>
+          <label>Region: </label>
+          <select 
+            value={filterRegion} 
+            onChange={(e) => setFilterRegion(e.target.value)}
+            style={{ padding: '8px', border: '1px solid #ccc' }}
+          >
+            <option value="">All Regions</option>
+            {regions.map(r => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </div>
+
+        {/* Warehouse Filter */}
+        <div>
+          <label>Warehouse: </label>
+          <select 
+            value={filterWarehouse} 
+            onChange={(e) => setFilterWarehouse(e.target.value)}
+            style={{ padding: '8px', border: '1px solid #ccc' }}
+          >
+            <option value="">All Warehouses</option>
+            {warehouses.map(w => <option key={w} value={w}>{w}</option>)}
+          </select>
+        </div>
+
+        {/* Column Selector Dropdown (Simple checkbox list for demo) */}
+        <div style={{ border: '1px solid #ccc', padding: '10px', maxHeight: '200px', overflowY: 'auto' }}>
+          <strong>Visible Columns:</strong>
+          {ALL_COLUMNS.map(col => (
+            <div key={col.key}>
+              <input
+                type="checkbox"
+                id={col.key}
+                checked={columnVisibility[col.key]}
+                onChange={() => toggleColumnVisibility(col.key)}
+              />
+              <label htmlFor={col.key} style={{ marginLeft: '5px' }}>{col.label}</label>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. Data Table */}
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'collapse', width: '100%', minWidth: '800px' }}>
+          <thead>
+            <tr style={{ backgroundColor: '#f2f2f2' }}>
+              {visibleColumns.map(col => (
+                <th 
+                  key={col.key} 
+                  style={{ border: '1px solid #ddd', padding: '10px', textAlign: 'left' }}
+                >
+                  {col.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {paginatedData.length > 0 ? (
+              paginatedData.map(item => (
+                <tr key={item.record_id}>
+                  {visibleColumns.map(col => (
+                    <td 
+                      key={col.key} 
+                      style={{ border: '1px solid #ddd', padding: '10px' }}
+                    >
+                      {/* Simple rendering logic for boolean/string/number */}
+                      {typeof item[col.key] === 'boolean' ? (item[col.key] ? 'Yes' : 'No') : item[col.key]}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={visibleColumns.length} style={{ textAlign: 'center', padding: '15px' }}>
+                  No records found matching the criteria.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+      
+      {/* 4. Pagination Controls */}
+      <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span>
+          Showing {paginatedData.length} of {filteredData.length} records
+        </span>
+        <div>
+          <button 
+            onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))} 
+            disabled={currentPage === 1}
+            style={{ padding: '8px 15px', marginRight: '10px', cursor: 'pointer' }}
+          >
+            Previous
+          </button>
+          <span>Page {currentPage} of {totalPages}</span>
+          <button 
+            onClick={() => setCurrentPage(prev => Math.min(prev + 1, totalPages))} 
+            disabled={currentPage === totalPages}
+            style={{ padding: '8px 15px', marginLeft: '10px', cursor: 'pointer' }}
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   );
 };
 
-export default CCTVListTable;
+export default CameraDetailsTable;

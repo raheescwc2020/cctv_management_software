@@ -16,11 +16,23 @@ const CCTVFORM= () => {
     liveWebConfigurations: 'Yes',
     currentStatusOfLiveWebFeed: 'No',
 
-    // Camera Details
-    totalCamerasInstalled: 15,
-    workingCameras: 11,
-    nonWorkingCameras: 4,
-    domeCameras: 1,
+    // Analog Camera Details
+    totalAnalogCamerasInstalled: 15,
+    workingAnalogCameras: 11,
+    nonWorkingAnalogCameras: 4,
+    domeAnalogCameras: 1,
+    bulletAnalogCameras: 1,
+
+
+    // IP  Camera Details
+    totalIPCamerasInstalled: 15,
+    workingIPCameras: 11,
+    nonWorkingIPCameras: 4,
+    domeIPCameras: 1,
+    bulletIPCameras: 1,
+
+
+
     staticPublicIP: '59.92.119.99',
     stabilizerInstallation: 'No',
     
@@ -134,10 +146,10 @@ const CCTVFORM= () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-8">
-        <Header/>
+   
       <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-lg p-6 sm:p-8">
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-6 border-b pb-3">
-          <span role="img" aria-label="cctv-icon" className="mr-2">🎥</span> Update CCTV Details
+          <span role="img" aria-label="cctv-icon" className="mr-2">🎥</span> CCTV Details
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -199,16 +211,43 @@ const CCTVFORM= () => {
             />
           </div>
 
-          {/* --- Camera Details (Numbers) --- */}
-          <SectionHeader title="📸 Cameras Details (Numbers)" />
+          {/* --- Analog Camera Details  --- */}
+        <SectionHeader title="📸 Analog Cameras Details (Numbers)" />
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-5 items-end">
-            <LabeledInput label="Total Cameras Installed" name="totalCamerasInstalled" value={formData.totalCamerasInstalled} type="number" />
-            <LabeledInput label="Working Cameras" name="workingCameras" value={formData.workingCameras} type="number" />
-            <LabeledInput label="Non Working Cameras" name="nonWorkingCameras" value={formData.nonWorkingCameras} type="number" />
-            <LabeledInput label="Dome Cameras" name="domeCameras" value={formData.domeCameras} type="number" />
-            <LabeledInput label="Bullet Cameras" name="bulletCameras" value={formData.totalCamerasInstalled - formData.domeCameras} type="number" readOnly />
-          </div>
+<div className="grid grid-cols-2 md:grid-cols-5 gap-5 items-end">
+    <LabeledInput label="Total Cameras Installed" name="totalAnalogCamerasInstalled" value={formData.totalAnalogCamerasInstalled} type="number" />
+    <LabeledInput label="Working Cameras" name="workingAnalogCameras" value={formData.workingAnalogCameras} type="number" />
+    <LabeledInput label="Non Working Cameras" name="nonWorkingAnalogCameras" value={formData.nonWorkingAnalogCameras} type="number" />
+    <LabeledInput label="Dome Cameras" name="domeAnalogCameras" value={formData.domeAnalogCameras} type="number" />
+    {/* CORRECTION: Ensure correct calculation based on Analog-specific state */}
+    <LabeledInput 
+        label="Bullet Cameras" 
+        name="bulletAnalogCameras" 
+        value={formData.totalAnalogCamerasInstalled - formData.domeAnalogCameras} 
+        type="number" 
+        readOnly 
+    />
+</div>
+
+
+<SectionHeader title="📸 IP Cameras Details (Numbers)" />
+
+<div className="grid grid-cols-2 md:grid-cols-5 gap-5 items-end">
+    <LabeledInput label="Total Cameras Installed" name="totalIPCamerasInstalled" value={formData.totalIPCamerasInstalled} type="number" />
+    <LabeledInput label="Working Cameras" name="workingIPCameras" value={formData.workingIPCameras} type="number" />
+    <LabeledInput label="Non Working Cameras" name="nonWorkingIPCameras" value={formData.nonWorkingIPCameras} type="number" />
+    <LabeledInput label="Dome Cameras" name="domeIPCameras" value={formData.domeIPCameras} type="number" />
+    {/* CORRECTION: Ensure correct calculation based on IP-specific state */}
+    <LabeledInput 
+        label="Bullet Cameras" 
+        name="bulletIPCameras" 
+        value={formData.totalIPCamerasInstalled - formData.domeIPCameras} 
+        type="number" 
+        readOnly 
+    />
+</div>
+
+
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <LabeledInput label="Static Public IP" name="staticPublicIP" value={formData.staticPublicIP} />
