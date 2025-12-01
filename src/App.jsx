@@ -5,6 +5,8 @@ import CCTVFORM from '@/pages/AddDetails'
 import Header from '@/components/Header'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Sidebar from '@/components/SideBar'
+import WarehouseMasterForm from '@/pages/WarehouseCreate'
+import WarehouseTable from '@/pages/WarehouseList'
 
 function App() {
   const [count, setCount] = useState(0)
@@ -29,8 +31,8 @@ function App() {
               <Route path="/add" element={<CCTVFORM />} />
 
               {/* Warehouse Master Routes (as defined in your Sidebar) */}
-              <Route path="/add_warehouse" element={<div>Create New Warehouse Page</div>} />
-              <Route path="/list_warehouse" element={<div>List Warehouse Page</div>} />
+              <Route path="/add_warehouse" element={<WarehouseMasterForm/>}/>
+              <Route path="/list_warehouse" element={<WarehouseTable/>}/>
             </Routes>
           </main>
         </div>
